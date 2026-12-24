@@ -1,0 +1,12 @@
+{
+  "name": "bistro-crew",
+  "version": "0.1.0",
+  "description": "A small AI marketing team for Claude Code that writes channel-ready copy and checks every claim against confirmed product features.",
+  "author": {
+    "name": "GeminityLabs"
+  },
+  "homepage": "https://github.com/GeminityLabs/bistro-crew",
+  "repository": "https://github.com/GeminityLabs/bistro-crew",
+  "license": "MIT",
+  "keywords": ["marketing", "copywriting", "fact-checking", "subagents", "workflow"]
+}

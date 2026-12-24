@@ -1,0 +1,21 @@
+{
+  "landing-page": {
+    "sections": {
+      "Headline": { "maxChars": 70 },
+      "Subheadline": { "maxChars": 160 },
+      "Problem": {},
+      "Benefits": { "minItems": 3, "maxItems": 5 },
+      "How it works": {},
+      "FAQ": {},
+      "CTA": {}
+    }
+  },
+  "facebook-post": {
+    "maxChars": 500,
+    "sections": {
+      "Hook": { "maxChars": 125 },
+      "Body": {},
+      "CTA": {}
+    }
+  }
+}

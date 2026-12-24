@@ -1,0 +1,14 @@
+{
+  "name": "bistro-crew",
+  "owner": {
+    "name": "GeminityLabs"
+  },
+  "description": "bistro-crew: fact-checked marketing copy from your product's real features, for Claude Code.",
+  "plugins": [
+    {
+      "name": "bistro-crew",
+      "source": "./plugins/bistro-crew",
+      "description": "A small AI marketing team for Claude Code that writes channel-ready copy and checks every claim against confirmed product features."
+    }
+  ]
+}
