@@ -1,0 +1,12 @@
+- giải pháp toàn diện
+- giải pháp tối ưu
+- bứt phá doanh thu
+- bùng nổ doanh số
+- nâng tầm
+- đột phá
+- trải nghiệm liền mạch
+- trong thời đại 4.0
+- trong thời đại công nghệ số
+- hàng đầu Việt Nam
+- số 1 Việt Nam
+- cam kết 100%

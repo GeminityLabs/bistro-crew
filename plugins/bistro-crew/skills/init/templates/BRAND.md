@@ -1,5 +1,11 @@
 # Brand voice
 
+## Language
+
+The language all copy is written in.
+
+- **Language:** English
+
 ## Voice
 
 - **We sound like:** [..]

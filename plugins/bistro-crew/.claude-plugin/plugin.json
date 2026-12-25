@@ -1,6 +1,6 @@
 {
   "name": "bistro-crew",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "A small AI marketing team for Claude Code that writes channel-ready copy and checks every claim against confirmed product features.",
   "author": {
     "name": "GeminityLabs"
