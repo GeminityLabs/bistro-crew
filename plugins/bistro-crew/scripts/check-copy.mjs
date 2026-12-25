@@ -25,9 +25,9 @@ const readMarkdown = (path, label) => {
 const stripEmphasis = (text) => text.replace(/[*`]/g, '');
 const countChars = (text) => [...segmenter.segment(stripEmphasis(text).trim())].length;
 
-// Makes text comparable across line wraps, emphasis, and curly quotes.
+// Makes text comparable across line wraps, emphasis, curly quotes, and accent encodings (NFC or NFD).
 const normalize = (text) =>
-  stripEmphasis(text).replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, ' ').trim();
+  stripEmphasis(text).normalize('NFC').replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, ' ').trim();
 
 const unquote = (text) => normalize(text).replace(/^"(.*)"$/, '$1').trim();
 

@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 const SCRIPT = fileURLToPath(new URL('../plugins/bistro-crew/scripts/check-copy.mjs', import.meta.url));
 const FIXTURE = fileURLToPath(new URL('./fixtures/pocket-tab/marketing', import.meta.url));
 const TEMPLATES = fileURLToPath(new URL('../plugins/bistro-crew/skills/init/templates', import.meta.url));
+const VIETNAMESE = fileURLToPath(new URL('../plugins/bistro-crew/skills/init/banned-phrases/vietnamese.md', import.meta.url));
 const CAMPAIGN = 'campaigns/2026-01-15-receipt-scan';
 const FILES = {
   product: 'PRODUCT.md',
@@ -19,6 +20,47 @@ const FILES = {
   facebook: `${CAMPAIGN}/facebook-post.md`,
   claims: `${CAMPAIGN}/claims.md`,
 };
+
+const GROUP_POST = `# Bài đăng group
+
+## Hook
+
+Đi ăn chung mà chia đều thì người ăn salad trả tiền bò.
+
+## Body
+
+Mình làm Pocket Tab. Bạn quét hóa đơn rồi chọn món mình đã ăn.
+
+## CTA
+
+Mọi người dùng thử và góp ý giúp mình: https://pockettab.example
+`;
+const VIDEO = `# Video
+
+## Hook
+
+Bạn ăn salad mà phải trả tiền bò?
+
+## Shot list
+
+1. Hóa đơn trên bàn, 5 giây
+2. Màn hình quét hóa đơn, 10 giây
+3. Màn hình chọn món, 10 giây
+
+## Voiceover
+
+Quét hóa đơn, chọn món bạn đã ăn. Dùng thử ở link bên dưới.
+
+## On-screen text
+
+1. Chia đều?
+2. Quét hóa đơn
+3. Chọn món của bạn
+
+## Caption
+
+Ai ăn gì trả nấy. Dùng thử: https://pockettab.example
+`;
 
 let root;
 before(async () => {
@@ -44,6 +86,27 @@ const edit = async (marketing, file, from, to) => {
   const text = (await readFile(path, 'utf8')).replaceAll('\r\n', '\n');
   assert.ok(text.includes(from), `fixture ${file} should contain "${from}"`);
   await writeFile(path, text.replace(from, () => to));
+};
+
+// A Vietnamese campaign that uses the two newer channels.
+const vietnameseCampaign = async ({ group = GROUP_POST, video = VIDEO } = {}) => {
+  const marketing = await copyFixture();
+  const campaign = join(marketing, CAMPAIGN);
+  await edit(marketing, 'brief', 'landing-page, facebook-post', 'facebook-group, short-video');
+  await rm(join(marketing, FILES.landing));
+  await rm(join(marketing, FILES.facebook));
+  await writeFile(join(campaign, 'facebook-group.md'), group);
+  await writeFile(join(campaign, 'short-video.md'), video);
+  await writeFile(
+    join(marketing, FILES.claims),
+    `| Channel file | Exact text | ID |
+| :--- | :--- | :--- |
+| facebook-group.md | "Bạn quét hóa đơn rồi chọn món mình đã ăn." | F1 |
+| short-video.md | "Quét hóa đơn, chọn món bạn đã ăn." | F1 |
+`,
+  );
+  await writeFile(join(marketing, FILES.brand), `## Banned phrases\n\n${await readFile(VIETNAMESE, 'utf8')}`);
+  return campaign;
 };
 
 // Each case is [name, edits as [file, from, to], exact expected output lines].
@@ -102,7 +165,7 @@ const failures = [
   ['no banned phrases section', [['brand', '## Banned phrases', '## Words']],
     ['BRAND.md: no "## Banned phrases" section']],
   ['unknown channel', [['brief', 'landing-page, facebook-post', 'landing-page, facebook-post, tiktok']],
-    ['brief.md: unknown channel "tiktok" (known: landing-page, facebook-post)']],
+    ['brief.md: unknown channel "tiktok" (known: landing-page, facebook-post, facebook-group, short-video)']],
 ];
 
 describe('check-copy', { concurrency: 4 }, () => {
@@ -166,6 +229,38 @@ describe('check-copy', { concurrency: 4 }, () => {
     const result = await run(join(marketing, CAMPAIGN));
     assert.equal(result.code, 1);
     assert.ok(result.stdout.includes('facebook-post.md: file exists but the channel is not in the brief'));
+  });
+
+  test('passes a Vietnamese group post and video script', async () => {
+    const result = await run(await vietnameseCampaign());
+    assert.deepEqual(result, { code: 0, stdout: 'OK: facebook-group, short-video\n', stderr: '' });
+  });
+
+  test('matches claims when accents are encoded differently', async () => {
+    const campaign = await vietnameseCampaign({ group: GROUP_POST.normalize('NFD'), video: VIDEO.normalize('NFD') });
+    assert.equal((await run(campaign)).stdout, 'OK: facebook-group, short-video\n');
+  });
+
+  for (const form of ['NFC', 'NFD']) {
+    test(`fails: Vietnamese banned phrase in ${form}`, async () => {
+      const group = GROUP_POST.replace('Mình làm', 'Giải pháp toàn diện. Mình làm').normalize(form);
+      const result = await run(await vietnameseCampaign({ group }));
+      assert.equal(result.stdout, 'facebook-group.md: banned phrase "giải pháp toàn diện"\n');
+      assert.equal(result.code, 1);
+    });
+  }
+
+  test('fails: group post and video script over their limits', async () => {
+    const result = await run(
+      await vietnameseCampaign({
+        group: GROUP_POST.replace('Mình làm', `${'ă'.repeat(900)} Mình làm`),
+        video: VIDEO.replace('3. Màn hình chọn món, 10 giây\n', '').replace('Dùng thử ở link', `${'ă'.repeat(450)} link`),
+      }),
+    );
+    assert.equal(result.code, 1);
+    assert.match(result.stdout, /facebook-group\.md: whole text has \d+ characters, limit 900/);
+    assert.match(result.stdout, /short-video\.md: section "Shot list" has 2 list items, expected 3 to 6/);
+    assert.match(result.stdout, /short-video\.md: section "Voiceover" has \d+ characters, limit 450/);
   });
 
   test('exits 2 without a valid folder', async () => {

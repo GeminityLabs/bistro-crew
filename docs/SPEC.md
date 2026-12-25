@@ -1,4 +1,4 @@
-# SPEC.md: `bistro-crew` v0.1
+# SPEC.md: `bistro-crew` v0.2
 
 ## 1. Overview
 
@@ -6,20 +6,19 @@
 
 - **Repository:** `GeminityLabs/bistro-crew`
 - **Runtime:** Claude Code plugin, usable in any product repo
-- **Language:** English only
+- **Language:** English by default, or the language set in `BRAND.md`. Section headings and table columns are always in English.
 - **Core rule:** zero fabricated features. Every factual claim in the copy traces to a confirmed entry in the product's context files.
 
-### In scope for v0.1
+### In scope for v0.2
 
 - Two skills: `init` and `campaign`
 - Four roles: strategist, copywriter, brand and fact checker, critic
-- Two channels: landing page and Facebook page post
+- Four channels: landing page, Facebook page post, Facebook group post, and short video script
 
 ### Non-goals
 
 - Publishing, scheduling, or sending anything
 - Generating images, video, or page code; the output is Markdown copy
-- Languages other than English
 - Analytics or performance tracking
 
 ## 2. Roles
@@ -61,12 +60,12 @@ Audience, situation, pains, current alternatives, objections, and real user phra
 
 ### `BRAND.md`: how it sounds
 
-Voice, tone, examples of good and bad copy, and a `## Banned phrases` section with one phrase per bullet. The script reads that section.
+The copy language on a `- **Language:** English` line, voice, tone, examples of good and bad copy, and a `## Banned phrases` section with one phrase per bullet. The script reads that section.
 
-## 4. `/bistro-crew:init`
+## 4. `/bistro-crew:init [language]`
 
 1. Confirm the current directory is the root of a git repo. If not, stop.
-2. Copy the templates to `marketing/`. Never overwrite an existing file; report it as skipped.
+2. Copy the templates to `marketing/`. Never overwrite an existing file; report it as skipped. With a language other than English, set it in `BRAND.md` and use that language's banned phrases if the plugin has a list.
 3. Draft `PRODUCT.md` features from the README, docs, and code, each with evidence and `Confirmed: no`.
 4. Leave `[..]` placeholders in anything that cannot be detected, including all of the Facts table.
 5. List what the user must confirm or fill in. Do not commit.
@@ -166,7 +165,7 @@ Takes a campaign folder, uses only Node built-ins, prints one line per problem, 
 - Every ID exists: `F` and `X` in `PRODUCT.md`, `Q` in `ICP.md`
 - Every `F` and `X` ID is confirmed, and every feature is `live` or `beta`
 
-Length counts visible characters: Markdown emphasis and headings are left out, and an emoji counts as one. Anything the script cannot read, such as a missing table, is a failure and not a pass.
+Length counts visible characters: Markdown emphasis and headings are left out, and an emoji counts as one. Text is compared in Unicode NFC, so accented letters match however they were typed. Anything the script cannot read, such as a missing table, is a failure and not a pass.
 
 ### `door-bouncer`: facts and tone
 
@@ -188,7 +187,7 @@ Each criterion is PASS or FAIL. There is no numeric score, because model-assigne
 | Hook | The opening names a specific problem or outcome for this reader |
 | Clarity | A first-time reader can say what the product does and who it is for |
 | Specificity | No sentence would fit a competitor's product unchanged |
-| Natural voice | No filler, stacked adjectives, or stock AI phrasing |
+| Natural voice | No filler, stacked adjectives, or stock AI phrasing, and nothing that reads like a translation |
 | CTA | There is one clear action, and it matches the brief |
 
 Any FAIL fails the review. Each finding quotes the text, names the criterion, and says what to change. Suggested fixes must not introduce new claims.
@@ -201,8 +200,12 @@ Each channel is a reference file that `story-teller` reads. Its limits also live
 | :--- | :--- | :--- |
 | Landing page | Headline, Subheadline, Problem, Benefits, How it works, FAQ, CTA | Headline 70 characters, subheadline 160, 3 to 5 benefits |
 | Facebook post | Hook, Body, CTA | Hook 125 characters, whole post 500 |
+| Facebook group post | Hook, Body, CTA | Hook 125 characters, whole post 900 |
+| Short video | Hook, Shot list, Voiceover, On-screen text, Caption | Hook 100 characters, voiceover 450, caption 200, 3 to 6 shots and on-screen lines |
 
-These are editorial limits chosen for readability, not platform maximums.
+These are editorial limits chosen for readability, not platform maximums. The voiceover limit is an estimate for a 20 to 30 second video.
+
+A group post is written by the maker to peers, so it must say who is writing. One video script serves TikTok, Reels, and Shorts; filming and editing stay with the user.
 
 ## 9. Repository structure
 
@@ -221,10 +224,11 @@ bistro-crew/
 │   ├── skills/
 │   │   ├── init/
 │   │   │   ├── SKILL.md
-│   │   │   └── templates/          # PRODUCT.md, ICP.md, BRAND.md
+│   │   │   ├── templates/          # PRODUCT.md, ICP.md, BRAND.md
+│   │   │   └── banned-phrases/     # One starter list per language, such as vietnamese.md
 │   │   └── campaign/
 │   │       ├── SKILL.md
-│   │       └── channels/           # landing-page.md, facebook-post.md
+│   │       └── channels/           # One guide per channel
 │   └── scripts/
 │       ├── check-copy.mjs
 │       └── channels.json
@@ -273,10 +277,10 @@ Each channel has its own job, so later versions add workflows, not just formats.
 | Version | Channel | Job | Source of truth |
 | :--- | :--- | :--- | :--- |
 | v0.1 | Landing page, Facebook page | Present the product | `PRODUCT.md` |
-| v0.2 | LinkedIn, personal profile | Tell build stories | Git history, PRs, specs, and the author's own answers |
-| v0.3 | TikTok and Reels | Show one pain and its fix | `PRODUCT.md`, plus what can be shown on screen |
+| v0.2 | Short video, Facebook group | Show one pain and its fix; ask peers to try it | `PRODUCT.md`, plus what can be shown on screen |
+| v0.3 | LinkedIn, personal profile | Tell build stories | Git history, PRs, specs, and the author's own answers |
 
-### v0.2: `/bistro-crew:story`
+### v0.3: `/bistro-crew:story`
 
 A separate skill, because a build story is first-person and is not a list of product claims.
 
@@ -287,12 +291,8 @@ A separate skill, because a build story is first-person and is not a list of pro
 
 It adds a `VOICE.md` context file for the author's personal voice.
 
-### v0.3: short video
-
-One script serves both platforms: hook, shot list, voiceover, on-screen text, and a caption for each. It can reuse an approved campaign brief. Filming and editing stay with the user.
-
 ### Unscheduled
 
 - Outreach messages and other social platforms
-- Other languages, with banned phrases per language
+- Banned phrase lists for more languages
 - Drafting a campaign from a release or changelog

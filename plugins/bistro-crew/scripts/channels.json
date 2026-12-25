@@ -17,5 +17,22 @@
       "Body": {},
       "CTA": {}
     }
+  },
+  "facebook-group": {
+    "maxChars": 900,
+    "sections": {
+      "Hook": { "maxChars": 125 },
+      "Body": {},
+      "CTA": {}
+    }
+  },
+  "short-video": {
+    "sections": {
+      "Hook": { "maxChars": 100 },
+      "Shot list": { "minItems": 3, "maxItems": 6 },
+      "Voiceover": { "maxChars": 450 },
+      "On-screen text": { "minItems": 3, "maxItems": 6 },
+      "Caption": { "maxChars": 200 }
+    }
   }
 }

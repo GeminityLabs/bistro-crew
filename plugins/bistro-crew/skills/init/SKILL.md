@@ -1,10 +1,13 @@
 ---
 name: init
 description: Set up bistro-crew in the current product repository - creates marketing/PRODUCT.md, ICP.md, and BRAND.md, and drafts the feature list from the code.
+argument-hint: "[language]"
 disable-model-invocation: true
 ---
 
 # Set up bistro-crew in this repository
+
+Copy language: $ARGUMENTS (English if empty)
 
 The templates are in `${CLAUDE_PLUGIN_ROOT}/skills/init/templates/`.
 
@@ -14,7 +17,7 @@ The templates are in `${CLAUDE_PLUGIN_ROOT}/skills/init/templates/`.
 
 2. **Check for existing files.** Look for `marketing/PRODUCT.md`, `marketing/ICP.md`, and `marketing/BRAND.md`. Never change one that already exists; report it as skipped. If all three exist, stop here.
 
-3. **Create the missing files.** Read each template and write it to `marketing/`, keeping its headings, tables, and guidance text.
+3. **Create the missing files.** Read each template and write it to `marketing/`, keeping its headings, tables, and guidance text. If you create `BRAND.md` and a language other than English was given, write its English name on the `Language` line, such as `Vietnamese`. If `${CLAUDE_PLUGIN_ROOT}/skills/init/banned-phrases/<language in lower case>.md` exists, replace the starter list under Banned phrases with its bullets; otherwise keep the starter list and tell the user to replace it.
 
 4. **Draft the features**, only if you created `PRODUCT.md`. Read the README, docs, and code, but never `.env` files or credentials. Then fill in:
    - **Name, description, and link**, if the repo states them.

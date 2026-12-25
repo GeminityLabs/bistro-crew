@@ -14,7 +14,7 @@ You are the coordinator. The subagents are `bistro-crew:table-captain` (strategi
 - Context files: `marketing/PRODUCT.md`, `marketing/ICP.md`, `marketing/BRAND.md`
 - Channel guides: `${CLAUDE_PLUGIN_ROOT}/skills/campaign/channels/<channel>.md`
 - Limits and section names: `${CLAUDE_PLUGIN_ROOT}/scripts/channels.json`
-- Channels: `landing-page`, `facebook-post`
+- Channels: `landing-page`, `facebook-post`, `facebook-group`, `short-video`
 
 ## 0. Prepare
 
@@ -31,7 +31,7 @@ Give `table-captain` the goal and the context file paths. Show the user its 3 an
 
 1. The campaign folder is `marketing/campaigns/<YYYY-MM-DD>-<slug>/`, with today's date and a short slug from the goal. If it exists, ask before reusing it.
 2. Write `brief.md` in it, with one line per field in this form: `- **Goal:** ...`. The fields are Goal, Audience, Pain point, Angle, Supporting IDs, Offer, CTA, Channels, and Exclusions.
-   - **Channels** is a comma-separated list, such as `landing-page, facebook-post`. Use both unless the user chose one.
+   - **Channels** is a comma-separated list, such as `landing-page, facebook-post`. Use those two unless the user chose others. For `facebook-group`, remind the user to check that the group's rules allow the post and its link.
    - **Offer** and **CTA** come from confirmed facts, the product link, or the user. If the CTA has no destination, ask. If there is no offer, write "None".
    - **Exclusions** lists what the copy must not mention, including planned and unconfirmed features close to this angle.
    - **Facts** in the brief must already be in the context files. If the user tells you something new about the product, price, or beta, it cannot be used yet: ask them to add it to `PRODUCT.md` as a confirmed row, or leave it out. Do not put it in the brief.

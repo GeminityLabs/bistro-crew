@@ -2,6 +2,18 @@
 
 All notable changes to the bistro-crew plugin.
 
+## 0.2.0 (unreleased)
+
+### Added
+
+- Copy in other languages, set by a `Language` line in `BRAND.md`. Without the line, copy stays in English.
+- `/bistro-crew:init <language>`, with a starter list of banned phrases for Vietnamese.
+- Channels `facebook-group` and `short-video`.
+
+### Fixed
+
+- `check-copy.mjs` missed banned phrases and claims when accented letters were encoded differently in two files.
+
 ## 0.1.0 (unreleased)
 
 ### Added

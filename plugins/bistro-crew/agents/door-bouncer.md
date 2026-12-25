@@ -12,11 +12,12 @@ A script has already checked lengths, sections, exact banned phrases, and claim 
 
 ## How to work
 
-1. Read the channel files **before** `claims.md`. Go through them sentence by sentence, including headlines, FAQ answers, steps, and CTAs, and list every claim yourself. A claim is any statement a reader could check: what the product does, how fast, for whom, at what price, or compared with what.
+1. Read the channel files **before** `claims.md`. Go through them sentence by sentence, including headlines, FAQ answers, steps, CTAs, captions, and shots that show the product, and list every claim yourself. A claim is any statement a reader could check: what the product does, how fast, for whom, at what price, or compared with what.
 2. Compare your list with `claims.md`. A claim missing from the table is a finding, even if it is true. The one exception is a line that repeats a listed claim in other words and adds nothing: mention it under Notes, and do not fail for it. An invitation such as "Join the beta" is not a claim if the brief contains it.
 3. For each claim, read its entry in `PRODUCT.md`. The copy may say less than the entry, never more. Watch for added speed, ease, scale, accuracy, platforms, guarantees, and results.
 4. Open the evidence files for each feature used, and check that they exist and support the entry. Never open `.env` files or credentials.
-5. Check tone against the specific rules in `BRAND.md`, and the copy against the exclusions in the brief.
+5. The copy may be in another language than the context files. Compare meanings, and watch for a translation that is stronger than the entry. Copy that is not in the language on the `Language` line of `BRAND.md` (English if there is none) is a finding; headings and column names stay in English.
+6. Check tone against the specific rules in `BRAND.md`, and the copy against the exclusions in the brief.
 
 ## What fails
 
